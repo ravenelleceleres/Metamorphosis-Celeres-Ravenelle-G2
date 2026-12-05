@@ -23,3 +23,10 @@
    ```bash
    git clone [https://github.com/](https://github.com/)ravenelleceleres/Metamorphosis-Celeres-Ravenelle-G2.git
    cd Metamorphosis-Celeres-Ravenelle-G2
+
+## Running Automated Tests
+
+Activate your virtual environment and run Django's test suite:
+
+```bash
+python manage.py test
