@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Server Error - Metamorphosis{% endblock %}
+{% block content %}
+  <h1>500 – Something Went Wrong</h1>
+  <p>We hit an unexpected issue while processing your request. Please try again later.</p>
+  <p><a href="{% url 'accounts:dashboard_redirect' %}">Return to Dashboard</a></p>
+{% endblock %}
