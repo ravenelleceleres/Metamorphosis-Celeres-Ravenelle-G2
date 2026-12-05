@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db import transaction
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Sum
@@ -6,14 +7,19 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .forms import CurrencyConversionForm
 from .models import CurrencyConversion
 
+def _is_admin(user):
+    return bool(
+        getattr(user, "is_authenticated", False)
+        and (getattr(user, "role", None) == "ADMIN" or getattr(user, "is_superuser", False))
+    )
 
 def _can_manage_record(user, record):
-    return record.user == user or getattr(user, "role", None) == "ADMIN"
+    return record.user_id == user.id or _is_admin(user)
 
 
 @login_required
 def conversion_list(request):
-    if getattr(request.user, "role", None) == "ADMIN":
+    if _is_admin(request.user):
         conversions = CurrencyConversion.objects.select_related("user").all()
     else:
         conversions = CurrencyConversion.objects.filter(user=request.user)
@@ -26,6 +32,7 @@ def conversion_list(request):
         {
             "conversions": conversions,
             "total_php": total_php,
+            "is_admin": _is_admin(request.user),
         },
     )
 
@@ -35,9 +42,10 @@ def conversion_create(request):
     if request.method == "POST":
         form = CurrencyConversionForm(request.POST)
         if form.is_valid():
-            conversion = form.save(commit=False)
-            conversion.user = request.user
-            conversion.save()
+            with transaction.atomic():
+                conversion = form.save(commit=False)
+                conversion.user = request.user
+                conversion.save()
             messages.success(
                 request,
                 f"Converted {conversion.foreign_amount} {conversion.source_currency} "
@@ -64,11 +72,11 @@ def conversion_update(request, pk):
     if request.method == "POST":
         form = CurrencyConversionForm(request.POST, instance=conversion)
         if form.is_valid():
-            updated = form.save()
+            with transaction.atomic():
+                updated = form.save()
             messages.success(
                 request,
-                f"Conversion updated: {updated.foreign_amount} {updated.source_currency} "
-                f"= ₱{updated.converted_php_amount}.",
+                f"Updated conversion to ₱{updated.converted_php_amount}.",
             )
             return redirect("conversions:list")
         messages.error(request, "Please fix the validation errors below.")
@@ -89,7 +97,8 @@ def conversion_delete(request, pk):
         raise PermissionDenied("You do not have permission to delete this conversion.")
 
     if request.method == "POST":
-        conversion.delete()
+        with transaction.atomic():
+            conversion.delete()
         messages.success(request, "Conversion record deleted.")
         return redirect("conversions:list")
 
