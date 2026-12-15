@@ -1,11 +1,44 @@
 {% extends "base.html" %}
 {% block title %}{{ action }} Conversion - Metamorphosis{% endblock %}
 {% block content %}
-  <h1>{{ action }} PHP Conversion</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save Conversion</button>
-    <a href="{% url 'conversions:list' %}">Cancel</a>
-  </form>
+  <div class="page-head"><h1>{{ action }} PHP conversion</h1></div>
+  <div class="convert">
+    <form class="panel" method="post">
+      {% csrf_token %}
+      {% include "includes/form_fields.html" %}
+      <div class="actions">
+        <button class="btn" type="submit">Save conversion</button>
+        <a class="btn btn-ghost" href="{% url 'conversions:list' %}">Cancel</a>
+      </div>
+    </form>
+    <aside class="result" aria-live="polite">
+      <p class="label">Estimated total</p>
+      <p class="from num" id="preview-from">0.00 USD</p>
+      <p class="to num" id="preview-to">₱0.00</p>
+      <p class="rate num" id="preview-rate">Enter a rate to see the total.</p>
+    </aside>
+  </div>
+  <script>
+    (function () {
+      var amt = document.getElementById('id_foreign_amount');
+      var rate = document.getElementById('id_exchange_rate_to_php');
+      var cur = document.getElementById('id_source_currency');
+      if (!amt || !rate || !cur) return;
+      var from = document.getElementById('preview-from');
+      var to = document.getElementById('preview-to');
+      var note = document.getElementById('preview-rate');
+      function fmt(n, d) { return n.toLocaleString('en-PH', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+      function update() {
+        var a = parseFloat(amt.value), x = parseFloat(rate.value);
+        from.textContent = (isNaN(a) ? '0.00' : fmt(a, 2)) + ' ' + cur.value;
+        to.textContent = '₱' + ((isNaN(a) || isNaN(x)) ? '0.00' : fmt(Math.round(a * x * 100) / 100, 2));
+        note.textContent = isNaN(x) ? 'Enter a rate to see the total.' : '1 ' + cur.value + ' = ₱' + fmt(x, 4);
+      }
+      [amt, rate, cur].forEach(function (el) {
+        el.addEventListener('input', update);
+        el.addEventListener('change', update);
+      });
+      update();
+    })();
+  </script>
 {% endblock %}

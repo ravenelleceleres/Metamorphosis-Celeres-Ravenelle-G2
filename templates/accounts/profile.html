@@ -1,20 +1,23 @@
 {% extends "base.html" %}
 {% block title %}My Profile - Metamorphosis{% endblock %}
 {% block content %}
-    <h1>My Profile</h1>
-    <div class="card">
-        {% if profile_user.avatar %}
-            <img src="{{ profile_user.avatar.url }}" alt="Avatar for {{ profile_user.username }}" width="110" height="110" style="object-fit: cover; border-radius: 50%;">
-        {% else %}
-            <p><em>No profile photo uploaded yet.</em></p>
-        {% endif %}
-        <p><strong>Username:</strong> {{ profile_user.username }}</p>
-        <p><strong>Role:</strong> {{ profile_user.get_role_display }}</p>
+  <div class="page-head"><h1>My profile</h1></div>
+  <section class="panel">
+    <div class="profile-row">
+      {% if profile_user.avatar %}
+        <img class="avatar" src="{{ profile_user.avatar.url }}" alt="Avatar for {{ profile_user.username }}">
+      {% else %}
+        <div class="avatar-empty" aria-hidden="true">{{ profile_user.username|first|upper }}</div>
+      {% endif %}
+      <div>
+        <h2>{{ profile_user.username }}</h2>
+        <p class="muted">{{ profile_user.get_role_display }}{% if not profile_user.avatar %} · No profile photo yet{% endif %}</p>
+      </div>
     </div>
-
     <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Save Profile</button>
+      {% csrf_token %}
+      {% include "includes/form_fields.html" %}
+      <button class="btn" type="submit">Save profile</button>
     </form>
+  </section>
 {% endblock %}
