@@ -30,3 +30,18 @@ Activate your virtual environment and run Django's test suite:
 
 ```bash
 python manage.py test
+
+## Deployment
+
+- **Live Deployment Link:** https://metamorphosis.onrender.com
+- **Repository Link:** https://github.com/ravenelleceleres/Metamorphosis-Celeres-Ravenelle-G2
+
+### Deployment Steps Followed
+1. Configured `DEBUG = False` via environment variable, set `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` for the Render HTTPS domain, added WhiteNoise and `STATIC_ROOT`, and included `gunicorn` in `requirements.txt`.
+2. Connected the project to the hosted Supabase PostgreSQL database using environment variables (`DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`).
+3. Created a Render Web Service from the `main` branch with build command `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate` and start command `gunicorn config.wsgi:application`.
+4. Verified HTTPS access, login, core currency conversion feature with sample data, static files, and custom 404 page in an incognito browser window.
+
+### Test Accounts (Per Role)
+- **Admin Role:** Username: `YOUR_ADMIN_TEST_USER` | Password: `YOUR_ADMIN_TEST_PASSWORD`
+- **Customer Role:** Username: `YOUR_CUSTOMER_TEST_USER` | Password: `YOUR_CUSTOMER_TEST_PASSWORD`
