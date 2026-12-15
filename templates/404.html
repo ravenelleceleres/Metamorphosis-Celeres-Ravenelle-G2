@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Page Not Found - Metamorphosis{% endblock %}
 {% block content %}
-  <h1>404 – Page Not Found</h1>
-  <p>The page or record you requested does not exist or is no longer available.</p>
-  <p><a href="{% url 'accounts:dashboard_redirect' %}">Return to Dashboard</a></p>
+  <div class="notfound">
+    <p class="big">404</p>
+    <h1>Page not found</h1>
+    <p class="muted">The page or record you requested does not exist or is no longer available.</p>
+    <a class="btn" href="{% url 'accounts:dashboard_redirect' %}">Return to dashboard</a>
+  </div>
 {% endblock %}

@@ -1,46 +1,51 @@
 {% extends "base.html" %}
 {% block title %}Currency Conversions - Metamorphosis{% endblock %}
 {% block content %}
-  <h1>PHP Currency Conversions</h1>
-  <p>
-    <a href="{% url 'conversions:create' %}"><strong>+ New PHP Conversion</strong></a>
-  </p>
-
-  <div class="card">
-    <strong>Total Converted PHP:</strong> ₱{{ total_php|floatformat:2 }}
+  <div class="page-head">
+    <div>
+      <h1>PHP conversions</h1>
+      <p class="muted">Total converted: <strong class="num" style="color:var(--cobalt)">₱{{ total_php|floatformat:2 }}</strong>{% if conversions %} across {{ conversions|length }} record{{ conversions|length|pluralize }}{% endif %}</p>
+    </div>
+    <a class="btn" href="{% url 'conversions:create' %}">New conversion</a>
   </div>
 
   {% if conversions %}
-    <table border="1" cellpadding="8" cellspacing="0" width="100%">
-      <thead>
-        <tr>
-          {% if user.role == "ADMIN" %}<th>User</th>{% endif %}
-          <th>Foreign Amount</th>
-          <th>Rate to PHP</th>
-          <th>Converted (PHP)</th>
-          <th>Note</th>
-          <th>Date</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in conversions %}
+    <div class="table-wrap">
+      <table>
+        <thead>
           <tr>
-            {% if user.role == "ADMIN" %}<td>{{ item.user.username }}</td>{% endif %}
-            <td>{{ item.foreign_amount }} {{ item.source_currency }}</td>
-            <td>₱{{ item.exchange_rate_to_php }}</td>
-            <td><strong>₱{{ item.converted_php_amount }}</strong></td>
-            <td>{{ item.purpose_note|default:"-" }}</td>
-            <td>{{ item.created_at|date:"M d, Y H:i" }}</td>
-            <td>
-              <a href="{% url 'conversions:update' item.pk %}">Edit</a> |
-              <a href="{% url 'conversions:delete' item.pk %}">Delete</a>
-            </td>
+            {% if is_admin %}<th>User</th>{% endif %}
+            <th>Amount</th>
+            <th class="right">Rate to PHP</th>
+            <th class="right">Converted</th>
+            <th>Note</th>
+            <th>Date</th>
+            <th><span class="sr-only">Actions</span></th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for item in conversions %}
+            <tr>
+              {% if is_admin %}<td>{{ item.user.username }}</td>{% endif %}
+              <td class="num">{{ item.foreign_amount }}<span class="code">{{ item.source_currency }}</span></td>
+              <td class="num right">₱{{ item.exchange_rate_to_php }}</td>
+              <td class="num right php">₱{{ item.converted_php_amount }}</td>
+              <td>{{ item.purpose_note|default:"—" }}</td>
+              <td class="muted">{{ item.created_at|date:"M d, Y H:i" }}</td>
+              <td class="row-actions">
+                <a href="{% url 'conversions:update' item.pk %}">Edit</a>
+                <a class="danger" href="{% url 'conversions:delete' item.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   {% else %}
-    <p>No conversions recorded yet. Click <strong>+ New PHP Conversion</strong> to start.</p>
+    <section class="panel empty">
+      <h2>No conversions yet</h2>
+      <p class="muted">Enter an amount and an exchange rate to see what it comes to in pesos.</p>
+      <a class="btn" href="{% url 'conversions:create' %}">New conversion</a>
+    </section>
   {% endif %}
 {% endblock %}

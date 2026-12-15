@@ -1,11 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Register - Metamorphosis{% endblock %}
+{% block main_class %}auth{% endblock %}
 {% block content %}
-  <h1>Create an Account</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Register</button>
-  </form>
-  <p>Already have an account? <a href="{% url 'accounts:login' %}">Log in here</a>.</p>
+  <div class="auth-card">
+    {% include "includes/auth_side.html" %}
+    <section class="auth-main">
+      <h1>Create an account</h1>
+      <p class="muted">Record conversions to Philippine pesos and keep a running total.</p>
+      <form method="post">
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <button class="btn btn-block" type="submit">Create account</button>
+      </form>
+      <p class="auth-foot muted">Already have an account? <a href="{% url 'accounts:login' %}">Log in here</a>.</p>
+    </section>
+  </div>
 {% endblock %}

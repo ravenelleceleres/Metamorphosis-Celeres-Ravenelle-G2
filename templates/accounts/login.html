@@ -1,19 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Login - Metamorphosis{% endblock %}
+{% block title %}Log in - Metamorphosis{% endblock %}
+{% block main_class %}auth{% endblock %}
 {% block content %}
-  <h1>Login</h1>
-  <form method="post">
-    {% csrf_token %}
-    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    <div class="field">
-      <label for="id_username">Username</label>
-      <input type="text" id="id_username" name="username" required>
-    </div>
-    <div class="field">
-      <label for="id_password">Password</label>
-      <input type="password" id="id_password" name="password" required>
-    </div>
-    <button type="submit">Log In</button>
-  </form>
-  <p>Need an account? <a href="{% url 'accounts:register' %}">Register here</a>.</p>
+  <div class="auth-card">
+    {% include "includes/auth_side.html" %}
+    <section class="auth-main">
+      <h1>Log in</h1>
+      <p class="muted">Pick up where your conversions left off.</p>
+      <form method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <div class="field">
+          <label for="id_username">Username</label>
+          <input type="text" id="id_username" name="username" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="id_password">Password</label>
+          <input type="password" id="id_password" name="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-block" type="submit">Log in</button>
+      </form>
+      <p class="auth-foot muted">Need an account? <a href="{% url 'accounts:register' %}">Register here</a>.</p>
+    </section>
+  </div>
 {% endblock %}

@@ -1,14 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Customer Dashboard - Metamorphosis{% endblock %}
 {% block content %}
-  <h1>Customer Dashboard</h1>
-  <p>Welcome, <strong>{{ user.get_full_name|default:user.username }}</strong> ({{ user.get_role_display }})</p>
-  <div class="card">
-    <h3>Currency Converter (PHP)</h3>
-    <p>Check live exchange rates and convert foreign currencies to Philippine Peso (PHP).</p>
+  <div class="page-head">
+    <div>
+      <h1>Welcome, {{ user.get_full_name|default:user.username }}</h1>
+      <p class="muted">Signed in as {{ user.get_role_display }}</p>
+    </div>
   </div>
-  <div class="card">
-    <h3>Money Transfers</h3>
-    <p>Initiate remittances and view your recent transfer status.</p>
+  <div class="grid-2">
+    <section class="panel panel-link">
+      <h2>Currency converter (PHP)</h2>
+      <p>Check live exchange rates and convert foreign currencies to Philippine Peso (PHP).</p>
+      <a class="btn" href="{% url 'conversions:list' %}">Open converter</a>
+    </section>
+    <section class="panel panel-link">
+      <h2>Money transfers</h2>
+      <p class="muted">Initiate remittances and view your recent transfer status.</p>
+    </section>
   </div>
 {% endblock %}
